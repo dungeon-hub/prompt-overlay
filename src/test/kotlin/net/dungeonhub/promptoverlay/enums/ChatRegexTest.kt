@@ -2,6 +2,7 @@ package net.dungeonhub.promptoverlay.enums
 
 import net.dungeonhub.promptoverlay.feature.OverlayFeature
 import net.dungeonhub.promptoverlay.feature.PromptQueueManager
+import net.dungeonhub.promptoverlay.overlays.SingleOptionSelectOverlay
 import net.dungeonhub.promptoverlay.overlays.ThreeOptionsSelectOverlay
 import net.minecraft.SharedConstants
 import net.minecraft.client.Minecraft
@@ -57,6 +58,21 @@ class ChatRegexTest {
             listOf("Yes", "Well", "No"),
             listOf(overlay.firstText, overlay.secondText, overlay.thirdText).map { it.substringAfter("] ") },
         )
+    }
+
+    @Test
+    fun `option select with single option shows one option`() {
+        val message = parseComponent(
+            """
+            {extra: [{click_event: {command: "12/07/2026", action: "suggest_command"}, color: "#FF55FF", hover_event: {action: "show_text", value: {color: "#FFFFFF", text: "12/07/2026"}}, text: "", insertion: "1796643476543"}, {color: "yellow", extra: [{click_event: {payload: {npcId: "adventurer_saul", responseKey: "x_1"}, action: "custom", id: "skyblock:dialogue_response"}, extra: [{color: "green", text: "["}, {color: "green", text: "I need a new recommendation letter."}, {color: "green", text: "] "}], hover_event: {action: "show_text", value: {color: "yellow", text: "Click to select!"}}, text: ""}], text: "Select an option: "}, ""], text: ""}
+            """.trimIndent()
+        )
+
+        val result = ChatRegex.OptionSelect.regex.find(message.string)!!
+        ChatRegex.OptionSelect.action(message, result)
+
+        val overlay = assertIs<SingleOptionSelectOverlay>(OverlayFeature.currentOverlay)
+        assertEquals("I need a new recommendation letter.", overlay.firstOption)
     }
 
     @Test
