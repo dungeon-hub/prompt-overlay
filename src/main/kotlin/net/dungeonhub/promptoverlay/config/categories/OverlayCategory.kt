@@ -205,6 +205,11 @@ object OverlayCategory : CategoryKt("overlay") {
         description = Literal("The color of the Trophy Fish GG overlay.")
     }
 
+    val umberellaReminderColor by color("umberella_reminder_color", Color.ORANGE.rgb) {
+        name = Literal("Umberella Reminder Color")
+        description = Literal("The color of the umberella reminder overlay.")
+    }
+
     val alwaysPrideMonth by boolean("always_pride_month", false) {
         name = Literal("Always Pride Month")
         description = Literal("Always assume that it's the Pride Month, giving you a special theme.")
