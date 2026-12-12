@@ -24,6 +24,7 @@ object ChatHandler {
         val messages = mutableListOf<Component>()
     }
 
+    // TODO check if system messages sent by other mods (e.g. SkyHanni) can also trigger the handle function
     fun init() {
         ClientReceiveMessageEvents.GAME.register(ClientReceiveMessageEvents.Game { message, overlay ->
             if (!overlay) {

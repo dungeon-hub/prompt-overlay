@@ -2,9 +2,9 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    kotlin("jvm") version "2.4.20"
-    kotlin("plugin.serialization") version "2.4.20"
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
+    kotlin("jvm") version "2.5.0"
+    kotlin("plugin.serialization") version "2.5.0"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("com.gradleup.shadow") version "9.4.2"
     id("maven-publish")
 }
@@ -67,7 +67,7 @@ dependencies {
     }
 
     implementation(project(":api"))
-    shadow(project(":api")) {
+    include(project(":api")) {
         isTransitive = false
     }
 

@@ -15,8 +15,8 @@ import net.dungeonhub.promptoverlay.enums.PromptStyle
 import net.dungeonhub.promptoverlay.enums.RemoveType
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.RenderPipelines
-        import net.minecraft.network.chat.Component
+import net.minecraft.client.gui.GuiPipeline
+import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.FormattedText
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
@@ -259,7 +259,7 @@ object OverlayRenderer {
 
     private fun drawRoundedBackgroundImage(graphics: GuiGraphicsExtractor, x: Int, y: Int, width: Int, height: Int, radius: Int) {
         if (radius <= 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, customBackground, x, y, 0f, 0f, width, height, width, height)
+            graphics.blit(GuiPipeline.TEXTURED, customBackground, x, y, 0f, 0f, width, height, width, height)
             return
         }
 
@@ -276,7 +276,7 @@ object OverlayRenderer {
             val clippedWidth = width - inset * 2
             if (clippedWidth > 0) {
                 graphics.blit(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     customBackground,
                     x + inset,
                     y + firstRow,
@@ -533,11 +533,8 @@ object OverlayRenderer {
     fun toComponent(text: FormattedText): Component {
         val component: MutableComponent = Component.empty()
 
-        text.visit({ style, string ->
-            component.append(
-                Component.literal(string)
-                    .withStyle(style)
-            )
+        text.visitWithoutResult({ style, string ->
+            component.append(Component.literal(string).withStyle(style))
             Optional.empty()
         }, Style.EMPTY)
 

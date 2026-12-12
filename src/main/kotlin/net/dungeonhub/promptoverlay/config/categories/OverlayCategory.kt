@@ -218,12 +218,7 @@ object OverlayCategory : CategoryKt("overlay") {
     private class OverlayPreviewWidget(val overlay: Overlay = FriendRequestOverlay("Taubsie"), width: Int = OverlayRenderer.calculateBoxWidth(overlay), height: Int = OverlayRenderer.calculateTotalHeight(overlay)) :
         AbstractWidget(0, 0, width, height, CommonComponents.EMPTY) {
 
-        override fun extractWidgetRenderState(
-            graphics: GuiGraphicsExtractor,
-            mouseX: Int,
-            mouseY: Int,
-            partialTick: Float
-        ) {
+        override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor) {
             OverlayRenderer.renderPreview(graphics, overlay, x, y)
         }
 

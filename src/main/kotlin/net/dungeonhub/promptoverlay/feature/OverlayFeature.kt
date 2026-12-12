@@ -11,6 +11,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements
 import net.minecraft.client.Minecraft
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
+import net.minecraft.core.Holder
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
@@ -30,7 +31,7 @@ object OverlayFeature {
     )
 
     private val defaultSounds = listOf(
-        SoundSettings(SoundEvents.AMETHYST_BLOCK_BREAK, pitch = 0.5f),
+        SoundSettings(SoundEvents.AMETHYST_BLOCK_CHIME, pitch = 0.5f),
         SoundSettings(SoundEvents.EXPERIENCE_ORB_PICKUP)
     )
 
@@ -55,7 +56,7 @@ object OverlayFeature {
         HudElementRegistry.attachElementBefore(
             VanillaHudElements.PLAYER_LIST,
             Identifier.fromNamespaceAndPath(MOD_ID, "prompt")
-        ) { graphics, _ -> render(graphics) }
+        ) { graphics -> render(graphics) }
     }
 
     fun shutdown() {
@@ -195,7 +196,7 @@ object OverlayFeature {
 
         val sound = defaultSounds.random()
         Minecraft.getInstance().execute {
-            Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(sound.event, sound.pitch, sound.volume))
+            Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(Holder.direct(sound.event), sound.pitch, sound.volume))
         }
     }
 
