@@ -353,6 +353,10 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
     TrophyFishGg(Regex("§6§lCLICK HERE §eto say §6gg§e!"), FeaturesToggle::trophyFishGg, action={ _, _ ->
         OverlayFeature.setOverlay(TrophyFishGgOverlay())
         true
+    }),
+    UmberellaReminder(Regex("^Your Umberella despawned."), FeaturesToggle::umberellaReminder, action={ _, _ ->
+        OverlayFeature.setOverlay(UmberellaReminderOverlay())
+        true
     });
 
     companion object {

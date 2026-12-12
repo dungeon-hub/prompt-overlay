@@ -102,4 +102,8 @@ object FeaturesToggle : ObjectKt() {
     val trophyFishGg by boolean("show_trophy_fish_gg", true) {
         name = Literal("Trophy Fish GG")
     }
+
+    val umberellaReminder by boolean("show_umberella_reminder", true) {
+        name = Literal("Umberella Reminder")
+    }
 }
