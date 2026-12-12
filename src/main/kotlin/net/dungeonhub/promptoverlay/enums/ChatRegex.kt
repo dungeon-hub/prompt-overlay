@@ -176,12 +176,19 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
 
         if(!responses.all { (it.second as? ClickEvent.Custom)?.id?.equals(dialogueResponseId) == true }) return@action false
 
-        val texts = responses.map { it.first.string.trim().removePrefix("➜").replace("[", "").replace("]", "").trim() }
-        val clickEvents = responses.mapNotNull { (it.second as? ClickEvent.Custom) }.filter { it.id == dialogueResponseId }
+        // Drop bracket/arrow-only components (e.g. "[", "] ", " ➜ ") that carry no actual option text
+        val options = responses
+            .map { (component, clickEvent) ->
+                component.string.trim().removePrefix("➜").replace("[", "").replace("]", "").trim() to clickEvent
+            }
+            .filter { (text, _) -> text.isNotEmpty() }
 
-        if(responses.size != texts.size || responses.size != clickEvents.size) return@action false
+        val texts = options.map { it.first }
+        val clickEvents = options.mapNotNull { it.second as? ClickEvent.Custom }.filter { it.id == dialogueResponseId }
 
-        when(responses.size) {
+        if(texts.size != clickEvents.size) return@action false
+
+        when(texts.size) {
             1 -> {
                 if(ChatFormatting.stripFormatting(texts[0]) == "LEAVE" && isCritterSafariLeave()) {
                     // The user was prompted if they want to leave the Critter Safari
@@ -345,6 +352,10 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
     }),
     TrophyFishGg(Regex("§6§lCLICK HERE §eto say §6gg§e!"), FeaturesToggle::trophyFishGg, action={ _, _ ->
         OverlayFeature.setOverlay(TrophyFishGgOverlay())
+        true
+    }),
+    UmberellaReminder(Regex("^Your Umberella despawned."), FeaturesToggle::umberellaReminder, action={ _, _ ->
+        OverlayFeature.setOverlay(UmberellaReminderOverlay())
         true
     });
 
