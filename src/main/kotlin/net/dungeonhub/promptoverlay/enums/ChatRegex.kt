@@ -298,8 +298,8 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
         OverlayFeature.setOverlay(SkyblockTradeOverlay(player, acceptCommand))
         true
     }),
-    SphinxResponse(Regex("Click your response to answer!"), FeaturesToggle::sphinxResponse, action=action@{ message, _ ->
-        val messages = ChatHandler.getLastMessages(7).reversed() + message
+    SphinxResponse(Regex("Click your response to answer!"), FeaturesToggle::sphinxResponse, action=action@{ _, _ ->
+        val messages = ChatHandler.getLastMessages(15, false).reversed()
         val (question, answerA, answerB, answerC) = extractSphinxResponse(messages) ?: return@action false
 
         OverlayFeature.setOverlay(SphinxResponseOverlay(question, answerA, answerB, answerC))
@@ -406,6 +406,8 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
                 val label = match.groups["label"]?.value ?: return@mapNotNull null
                 val answer = match.groups["answer"]?.value?.trim().orEmpty()
                 if (ChatFormatting.stripFormatting(answer).orEmpty().isBlank()) null else label to answer
+            }.distinctBy { answer ->
+                answer.first to ChatFormatting.stripFormatting(answer.second).orEmpty().trim()
             }
 
             if (answers.map { it.first } != listOf("A", "B", "C")) return null
