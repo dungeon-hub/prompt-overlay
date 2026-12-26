@@ -298,6 +298,13 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
         OverlayFeature.setOverlay(SkyblockTradeOverlay(player, acceptCommand))
         true
     }),
+    SphinxResponse(Regex("Click your response to answer!"), FeaturesToggle::sphinxResponse, action=action@{ message, _ ->
+        val messages = ChatHandler.getLastMessages(7).reversed() + message
+        val (question, answerA, answerB, answerC) = extractSphinxResponse(messages) ?: return@action false
+
+        OverlayFeature.setOverlay(SphinxResponseOverlay(question, answerA, answerB, answerC))
+        true
+    }),
     StarlynSisterRewards(Regex("Come see me at (?:§2Moonglade Marsh|§6Torrhus Canyon) §for §e§lCLICK HERE§f to claim your rewards!"), FeaturesToggle::starlynSisterRewards, action=action@{ message, _ ->
         findClickCommand(message) { it == "/starlynsisterrewards" } ?: return@action false
 
@@ -370,9 +377,41 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
         val hoppityCallPattern = Regex("\\[NPC] Hoppity: ✆ I just got a new Chocolate Rabbit and was wondering if you wanted to buy it\\.")
         val critterSafariLeavePattern = Regex("§fWould you like to leave the §2Critter Safari§f?")
         val guildInvitePattern = Regex("has invited you to join their guild, (.+)!")
+        val sphinxAnswerPattern = Regex("^(?:§.)*\\s*(?<label>[ABC])\\)\\s*(?<answer>(?:§.)*.+)$")
         val dialogueResponseId = Identifier.fromNamespaceAndPath("skyblock", "dialogue_response")
 
         var lastTrapperQuest: Instant? = null
+
+        private data class SphinxResponseData(
+            val question: String,
+            val answerA: String,
+            val answerB: String,
+            val answerC: String
+        )
+
+        private fun extractSphinxResponse(messages: List<Component>): SphinxResponseData? {
+            val rawTexts = messages.map { it.string.trim() }
+            val texts = rawTexts.map {
+                ChatFormatting.stripFormatting(it).orEmpty().trim()
+            }
+            val questionMarker = texts.lastIndexOf("Question")
+            if (questionMarker == -1) return null
+
+            val question = texts.getOrNull(questionMarker + 1)
+                ?.takeIf { it.isNotEmpty() }
+                ?: return null
+
+            val answers = rawTexts.drop(questionMarker + 2).mapNotNull { rawText ->
+                val match = sphinxAnswerPattern.matchEntire(rawText) ?: return@mapNotNull null
+                val label = match.groups["label"]?.value ?: return@mapNotNull null
+                val answer = match.groups["answer"]?.value?.trim().orEmpty()
+                if (ChatFormatting.stripFormatting(answer).orEmpty().isBlank()) null else label to answer
+            }
+
+            if (answers.map { it.first } != listOf("A", "B", "C")) return null
+
+            return SphinxResponseData(question, answers[0].second, answers[1].second, answers[2].second)
+        }
 
         private fun findComponent(component: Component, predicate: (Component) -> Boolean): Component? {
             if(predicate(component)) return component
