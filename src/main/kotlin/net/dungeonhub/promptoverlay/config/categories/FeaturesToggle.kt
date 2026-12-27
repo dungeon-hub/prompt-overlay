@@ -67,6 +67,10 @@ object FeaturesToggle : ObjectKt() {
         name = Literal("Skyblock Trade Request")
     }
 
+    val sphinxResponse by boolean("show_sphinx_response", true) {
+        name = Literal("Sphinx Response")
+    }
+
     val starlynSisterRewards by boolean("show_starlyn_sister_rewards", true) {
         name = Literal("Starlyn Sister Rewards")
     }

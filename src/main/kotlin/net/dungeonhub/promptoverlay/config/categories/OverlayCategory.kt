@@ -160,6 +160,11 @@ object OverlayCategory : CategoryKt("overlay") {
         description = Literal("The color of the safari milestone reminder overlay.")
     }
 
+    val sphinxResponseColor by color("sphinx_response_color", Color(0x882D17).rgb) {
+        name = Literal("Sphinx Response Color")
+        description = Literal("The color of the sphinx response overlay.")
+    }
+
     val starfallMeetingReminderColor by color("starfall_meeting_reminder_color", Color.PINK.rgb) {
         name = Literal("Starfall Meeting Reminder Color")
         description = Literal("The color of the Starfall Meeting reminder overlay.")
