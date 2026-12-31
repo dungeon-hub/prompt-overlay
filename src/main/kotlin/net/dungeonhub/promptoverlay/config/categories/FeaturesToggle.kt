@@ -11,6 +11,10 @@ object FeaturesToggle : ObjectKt() {
         name = Literal("Area Discovery")
     }
 
+    val bestiaryMilestoneClaim by boolean("bestiary_milestone_claim", true) {
+        name = Literal("Bestiary Milestone Claim")
+    }
+
     val catacombsRequeue by boolean("show_catacombs_requeue", true) {
         name = Literal("Catacombs Requeue")
     }
