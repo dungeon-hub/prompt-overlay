@@ -105,6 +105,11 @@ object OverlayCategory : CategoryKt("overlay") {
         description = Literal("The color of the overlay that appears when discovering a new area.")
     }
 
+    val bestiaryMilestoneClaimColor by color("bestiary_milestone_claim_color", Color.CYAN.rgb) {
+        name = Literal("Bestiary Milestone Claim Color")
+        description = Literal("The color of the bestiary milestone claim overlay.")
+    }
+
     val catacombsRequeueColor by color("catacombs_requeue_color", Color.DARK_GRAY.rgb) {
         name = Literal("Catacombs Requeue Color")
         description = Literal("The color of the catacombs requeue overlay.")

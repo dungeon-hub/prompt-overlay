@@ -92,6 +92,17 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
         }
         true
     }),
+    BestiaryMilestoneClaim(Regex("§6§lCLICK HERE§e to claim them!"), FeaturesToggle::bestiaryMilestoneClaim, action=action@{ message, _ ->
+        findClickCommand(message) { it == "/bemilestones" } ?: return@action false
+
+        val amount = ChatHandler.getLastMessages(1, skipCurrent = true).firstOrNull()?.let {
+            ChatFormatting.stripFormatting(it.string)?.trim()
+        }?.let { text ->
+            bestiaryMilestoneAmountPattern.find(text)?.groups?.get("amount")?.value?.toIntOrNull()
+        }
+        OverlayFeature.setOverlay(BestiaryMilestoneClaimOverlay(amount))
+        true
+    }),
     CatacombsRequeue(Regex("Click §e§lHERE §7to re-queue into (§c§lMM§c |§c§a)The Catacombs"), FeaturesToggle::catacombsRequeue, action=action@{ message, _ ->
         val (type, floor) = extractCatacombsInfo(message) ?: return@action false
 
@@ -373,6 +384,7 @@ enum class ChatRegex(val regex: Regex, val enabled: () -> Boolean = { true }, va
         }
 
         val floorPattern = Regex("Floor (I{1,3}|IV|VI{0,2})$")
+        val bestiaryMilestoneAmountPattern = Regex("You have (?<amount>\\d+) pending Bestiary Milestones")
         val abiphoneCallerPattern = Regex("✆ (.+) (§e)?✆")
         val hoppityCallPattern = Regex("\\[NPC] Hoppity: ✆ I just got a new Chocolate Rabbit and was wondering if you wanted to buy it\\.")
         val critterSafariLeavePattern = Regex("§fWould you like to leave the §2Critter Safari§f?")
